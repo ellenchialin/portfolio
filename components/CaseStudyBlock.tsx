@@ -57,8 +57,8 @@ export function CaseStudyBlock({
             <img
               src={study.diagramImage.src}
               alt={study.diagramImage.alt}
-              width={2336}
-              height={1218}
+              width={study.diagramImage.width}
+              height={study.diagramImage.height}
               loading="lazy"
               className="plate"
             />

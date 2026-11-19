@@ -43,7 +43,13 @@ export type CaseStudy = {
   note?: string
   hasDiagram?: boolean
   links?: { label: string; href: string }[]
-  diagramImage?: { src: string; alt: string; caption: string }
+  diagramImage?: {
+    src: string
+    width: number
+    height: number
+    alt: string
+    caption: string
+  }
 }
 
 export const caseStudies: CaseStudy[] = [
@@ -120,31 +126,31 @@ export const caseStudies: CaseStudy[] = [
     label: 'side_project / music-recs',
     company: 'Music Recs — personal project',
     period: 'Nov 2026',
-    title: 'Music recommendations that have to beat random',
+    title: 'A music recommender that proves it beats random',
     summary:
-      'Pick 1–3 artists you love and get recommendations you can preview, each with a one-line reason, then dig deeper from any record. A blind "Taste Check" asks whether the picks actually beat random songs from the same genre. Built in under a week, test-driven.',
+      'Name up to three artists, or describe a vibe and let an AI agent find artists for you, then flip through ten records with previews and a one-line reason for each, streamed as it is written. A blind "Taste Check" measures whether the picks beat random songs from the same genre: with 32 listeners so far, they score about a point higher on a five-point scale. Test-driven; the first version was live in under a week.',
     sections: [
       {
         heading: 'Ranking and reasons',
-        body: "Each seed artist brings its own similar-artist list from Last.fm. The lists are merged with Reciprocal Rank Fusion, so an artist that several seeds agree on rises, and no single seed dominates the results. Previews and artwork come from the iTunes Search API. Once the records are on screen, Claude Haiku writes a one-line reason for each in a single call per list, told to describe the sound and to say nothing when unsure. Reasons are validated with zod, cached, and capped at 300 calls a day; without them, records fall back to \"Similar to …\"."
+        body: "Each seed artist brings its own similar-artist list from Last.fm, merged with Reciprocal Rank Fusion so artists several seeds agree on rise and no single seed dominates. An Obscure / Balanced / Mainstream setting re-ranks by listener count while staying among the most similar. Claude Haiku then writes a one-line reason per record in one call per list, streamed over Server-Sent Events so the record on screen gets its reason first. Every outcome has a visible state, and Retry asks only for the reasons still missing."
       },
       {
-        heading: 'Staying up on free APIs',
-        body: "External calls go through a Postgres cache-aside layer that caches \"no preview\" but never \"API down\", so an outage can't poison the cache. Per-IP rate limiting uses atomic counts in Postgres, backed by site-wide API budgets and a circuit breaker. CSP, a CSRF origin check, and clickjacking protection cover the rest."
+        heading: 'An agent that only suggests real artists',
+        body: '"By vibe" takes a sentence like "lazy jazz for a rainy afternoon". Claude Haiku runs as an agent with four read-only Last.fm tools and streams each lookup to the page as it happens. It may only suggest artists its lookups returned, so an invented name goes back for another try. Each run is capped at six lookups and 30 seconds, with daily and per-visitor limits, and stops when the visitor leaves.'
       },
       {
         heading: 'Measuring whether it works',
-        body: 'The Taste Check is a blind comparison against random same-genre songs. It counts each visitor once and reports the result with a 95% confidence interval, written in plain language rather than statistics jargon.'
+        body: 'The Taste Check mixes recommended songs with popular songs from the same genre, hides names until all three are rated, and counts each visitor once. A 95% confidence interval decides what the page says. With 32 listeners, picked songs scored +1.02 (95% CI +0.36 to +1.68), shown live on a public results page, with the caveat that most players found the site through me.'
       },
       {
-        heading: 'How it was built',
-        body: 'Nuxt 4 (Vue 3, strict TypeScript), Pinia, Tailwind CSS v4, Motion for Vue, Postgres with Drizzle ORM, zod, and Claude Haiku for reasons, deployed on Vercel + Neon. Written test-first with Vitest unit tests, DB tests against real Postgres, and component tests.'
+        heading: 'Built to stay up',
+        body: 'Nuxt 4 (Vue 3, strict TypeScript), Tailwind CSS v4, Postgres with Drizzle ORM and zod, on Vercel + Neon. A Postgres cache caches "no preview" but never "API down"; per-IP rate limits, site-wide API budgets and a circuit breaker protect the free APIs. Written test-first: Vitest against a real Postgres, component tests, and Playwright end to end across the three main flows.'
       }
     ],
     metrics: [
-      { value: '< 1 week', caption: 'to build and ship' },
-      { value: '~290', caption: 'tests, written test-first' },
-      { value: '95% CI', caption: 'on the blind Taste Check' }
+      { value: '+1.02', caption: 'picked vs random songs, 1–5 scale' },
+      { value: '~500', caption: 'tests, written test-first' },
+      { value: '< 1 week', caption: 'to the first live version' }
     ],
     links: [
       { label: 'Live site', href: 'https://musicrecs.ellenchen.dev' },
@@ -152,9 +158,11 @@ export const caseStudies: CaseStudy[] = [
     ],
     diagramImage: {
       src: '/music-recs-architecture.png',
-      alt: 'Architecture: Nuxt pages call API routes (rate limit, zod); the Recommendations, Reasons and Taste Check services read and write a Postgres cache on Neon, which calls Last.fm and iTunes on a miss; Reasons optionally calls Claude Haiku',
+      width: 2336,
+      height: 1278,
+      alt: 'Architecture: Nuxt pages call API routes (rate limit, zod, Server-Sent Events). Four services read and write a Postgres cache on Neon, which calls Last.fm and iTunes on a miss: Recommendations builds the list, Reasons streams optional AI reasons from Claude Haiku, the By vibe agent lets Claude Haiku choose Last.fm lookups to find artists, and the Taste Check runs the blind test',
       caption:
-        'Architecture: API routes rate-limit and validate requests, three services share a Postgres cache on Neon, and Last.fm and iTunes are only called on a cache miss.'
+        'Architecture: four services share a Postgres cache on Neon. Last.fm and iTunes are called only on a cache miss, and Claude Haiku is optional, behind an API key and a daily cap.'
     }
   }
 ]
