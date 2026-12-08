@@ -61,11 +61,11 @@ export const caseStudies: CaseStudy[] = [
     title:
       'An underwriting workstation, inherited demo to production beta in four months',
     summary:
-      'Commercial insurance carriers process submissions across legacy tools and spreadsheets; Qlo consolidates that work into one AI-native workstation. As the sole frontend engineer, I inherited a demo-stage frontend with no handover and took it to a production beta.',
+      'Commercial insurance underwriting runs across legacy tools and spreadsheets; Qlo consolidates that work into one AI-native workstation. As the sole frontend engineer, I inherited a demo-stage frontend with no handover and took it to a production beta.',
     sections: [
       {
         heading: 'The hard part',
-        body: 'Underwriting ends in documents that carry legal weight: quotes, binders, invoices. Every carrier client wants its own variation of the quote form, a single field change can reprice the policy, and what reaches the broker has to match exactly what was priced.'
+        body: 'Underwriting ends in documents that carry legal weight: quotes, binders, invoices. Every customer program wants its own variation of the quote form, a single field change can reprice the policy, and what reaches the broker has to match exactly what was priced.'
       },
       {
         heading: 'What I built',
@@ -149,7 +149,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     metrics: [
       { value: '+1.02', caption: 'picked vs random songs, 1–5 scale' },
-      { value: '~500', caption: 'tests, written test-first' },
+      { value: '3 flows', caption: 'Playwright E2E, written test-first' },
       { value: '< 1 week', caption: 'to the first live version' }
     ],
     links: [

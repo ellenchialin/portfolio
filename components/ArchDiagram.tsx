@@ -89,7 +89,7 @@ export function ArchDiagram() {
 			</div>
 			<figcaption className="caption mt-3">
 				Highlighted: what I built. Values arrive pre-filled from an upstream AI
-				extraction step; each carrier client gets its own quote schema, and I
+				extraction step; each customer gets its own quote schema, and I
 				proposed moving those schemas to a backend-served contract.
 			</figcaption>
 		</figure>
